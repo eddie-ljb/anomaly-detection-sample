@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Anomaly Demo</title>
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 2rem;
+    }
+    button { 
+      padding: 15px; 
+      margin: 10px; 
+      font-size: 18px; 
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Anomaly Detection Demo</h1>
+  <p>Nutze diese Buttons, um „ungewöhnliches Verhalten“ zu erzeugen:</p>
+
+  <button onclick="apiCall()">API Request</button>
+  <button onclick="generateError()">Generate Error</button>
+  <button onclick="rageClick()">Rage Click (50 clicks)</button>
+  <button onclick="bruteForce()">Brute Force Logins</button>
+
+  <script>
+    function apiCall() {
+      fetch("/api").catch(err => console.error(err));
+    }
+
+    function generateError() {
+      throw new Error("Demo Error from frontend!");
+    }
+
+    function rageClick() {
+      for (let i = 0; i < 50; i++) {
+        document.body.click();
+      }
+    }
+
+    function bruteForce() {
+      for (let i = 0; i < 50; i++) {
+        fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: "demo", password: "wrong" })
+        }).catch(err => console.error(err));
+      }
+    }
+  </script>
+
+  <!-- Nur NOCH dieser Block für Faro + Tracing -->
+  <script>
+    (function () {
+      var webSdkScript = document.createElement("script");
+
+      // Web-SDK IIFE
+      webSdkScript.src =
+        "https://unpkg.com/@grafana/faro-web-sdk@1/dist/bundle/faro-web-sdk.iife.js";
+
+      webSdkScript.onload = () => {
+        window.GrafanaFaroWebSdk.initializeFaro({
+          url: "https://faro-collector-prod-eu-west-2.grafana.net/collect/4558c74aa5534c6817c2000de0e11fa7",
+          app: {
+            name: "IT Sec Sample",
+            version: "1.0.0",
+            environment: "production",
+          },
+        });
+
+        // Tracing
+        var webTracingScript = document.createElement("script");
+        webTracingScript.src =
+          "https://unpkg.com/@grafana/faro-web-tracing@1/dist/bundle/faro-web-tracing.iife.js";
+
+        webTracingScript.onload = () => {
+          window.GrafanaFaroWebSdk.faro.instrumentations.add(
+            new window.GrafanaFaroWebTracing.TracingInstrumentation()
+          );
+        };
+
+        document.head.appendChild(webTracingScript);
+      };
+
+      document.head.appendChild(webSdkScript);
+    })();
+  </script>
+
+</body>
+</html>
